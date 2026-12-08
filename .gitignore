@@ -1,0 +1,8 @@
+# 本机生成物，不入库
+*.lnk
+*.zip
+
+# 系统临时
+.DS_Store
+Thumbs.db
+desktop.ini
