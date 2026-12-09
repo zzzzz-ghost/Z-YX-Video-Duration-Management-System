@@ -21,6 +21,12 @@
     .button:disabled{opacity:.48;cursor:default}
     .hidden{display:none!important}
     .notice{min-height:22px;margin-top:12px;color:#697586;font-size:13px}
+    .auto-save-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px;padding:10px 12px;border:1px solid #e4e9f2;border-radius:10px;background:#fbfcfe;font-size:13px;color:#475467}
+    .auto-save-bar label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+    .auto-save-bar #saveDirLabel{font-size:12.5px;color:#697586;max-width:520px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .linklike{border:0;background:transparent;color:#3157d5;font:inherit;font-size:12.5px;cursor:pointer;padding:0 0 0 6px;text-decoration:underline}
+    .linklike:hover{color:#1f3fb1}
+    .ip-hint{margin-top:6px;font-size:12.5px;color:#697586;min-height:16px}
     .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
     .stat{padding:18px 20px}.stat-label{color:#697586;font-size:13px}
     .stat-value{font-variant-numeric:tabular-nums;font-size:27px;font-weight:720;letter-spacing:-.04em;margin-top:6px}
@@ -256,34 +262,281 @@
       td.name{max-width:none}
     }
   </style>
+<style id="ui-v3">
+/* ===== UI v3：紧凑顶栏 / 操作卡片 / 输出设置 / 表格精修 ===== */
+:root{--ui-brand:#0a84ff;--ui-brand-deep:#0066e0;--ui-ink:#1b2735;--ui-sub:#69788a;--ui-line:#e6ecf4;--ui-fill:#f4f7fb}
+body{padding:24px 20px 56px}
+.shell{width:min(100%,1220px)}
+
+/* 顶部悬浮栏 */
+.topbar{position:sticky;top:10px;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:11px 16px;margin-bottom:20px;border-radius:20px;background:rgba(255,255,255,.84);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);box-shadow:0 10px 30px rgba(24,36,49,.10),inset 0 0 0 1px rgba(255,255,255,.65)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#3aa0ff,#0066e0);box-shadow:0 6px 16px rgba(0,110,255,.28);flex:0 0 auto}
+.brand-mark svg{width:22px;height:22px}
+.brand-txt{min-width:0}
+.brand-txt h1{font-size:19px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.brand-tags{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.brand-tags span{font-size:11px;color:#5f6f82;background:#f1f5fa;border-radius:99px;padding:2px 8px}
+.user-chip{padding:0;gap:8px;font-size:12.5px;color:#4a5a6d;flex:0 0 auto}
+.user-chip .who{white-space:nowrap}
+.user-chip b{color:var(--ui-brand-deep)}
+.user-chip button{border-radius:10px;padding:6px 11px;background:#f3f6fa;border:1px solid transparent;font-size:12px}
+.user-chip button:hover{background:#e9f2ff;border-color:#cfe0ff;color:#0a6fe0}
+
+/* 操作卡片 */
+.action-panel{padding:20px 22px 18px;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%)}
+.action-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.action-title{font-size:17px;margin:0}
+.action-sub{font-size:12.8px;color:var(--ui-sub);margin:5px 0 0;line-height:1.6}
+.mode-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#0a6bc9;background:#eef6ff;border:1px solid #d9eaff;border-radius:99px;padding:5px 10px;white-space:nowrap}
+.mode-pill::before{content:'';width:6px;height:6px;border-radius:50%;background:#12b981}
+.action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.action-card{display:flex;align-items:center;gap:13px;text-align:left;padding:14px 15px;border-radius:16px;border:1px solid var(--ui-line);background:#fff;cursor:pointer;font:inherit;color:var(--ui-ink);transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+.action-card:hover{transform:translateY(-1px);border-color:#cdddf5;box-shadow:0 10px 22px rgba(24,36,49,.08)}
+.action-card:active{transform:scale(.99)}
+.action-card.primary{background:linear-gradient(135deg,#0a86ff,#0063df);border-color:transparent;color:#fff;box-shadow:0 12px 24px rgba(0,110,255,.26)}
+.action-card.primary:hover{box-shadow:0 14px 30px rgba(0,110,255,.32)}
+.action-card.primary small{color:rgba(255,255,255,.84)}
+.ac-ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#eef5ff;color:#0a6fe0;flex:0 0 auto}
+.ac-ico svg{width:21px;height:21px}
+.action-card.primary .ac-ico{background:rgba(255,255,255,.18);color:#fff}
+.ac-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ac-text b{font-size:14px;font-weight:650;line-height:1.35}
+.ac-text small{font-size:11.5px;color:#78889b;line-height:1.4}
+.action-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+.notice{margin:0;font-size:12.8px;color:#5f6f82;display:flex;align-items:center;gap:7px}
+.notice::before{content:'';width:7px;height:7px;border-radius:50%;background:#0a84ff;opacity:.55;flex:0 0 auto}
+.retry-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #f0d7a8;background:#fff8e9;color:#8f5f0b;border-radius:12px;padding:8px 13px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.retry-btn:hover{background:#ffefd2}
+
+/* 输出设置 */
+.settings{margin-top:16px;padding:14px 14px 4px;border:1px solid #e9eff7;border-radius:16px;background:#fbfdff}
+.settings-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.settings-head b{font-size:13px;color:#31465e}
+.settings-head span{font-size:11.5px;color:#8a99ab}
+.setting-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 2px;border-top:1px dashed #e6edf6}
+.switch{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:12.5px;color:#3c4f65}
+.switch input{position:absolute;opacity:0;width:0;height:0}
+.switch .track{position:relative;width:38px;height:22px;border-radius:99px;background:#d8e1ec;transition:background .18s ease;flex:0 0 auto}
+.switch .track::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.22);transition:transform .18s ease}
+.switch input:checked+.track{background:#0a84ff}
+.switch input:checked+.track::after{transform:translateX(16px)}
+.path-chip{font-size:11.8px;color:#5f6f82;background:#f1f6fc;border:1px solid #e4edf8;border-radius:9px;padding:5px 10px;max-width:56ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shotStatus.ok{color:#0f7a54;border-color:#cdeedd;background:#eefaf4}
+#shotStatus.warn{color:#a15c12;border-color:#f3ddbd;background:#fff9ee}
+.ghost-btn{border:1px solid #e2e9f3;background:#fff;border-radius:11px;padding:7px 12px;font:inherit;font-size:12.2px;color:#2f4459;cursor:pointer}
+.ghost-btn:hover{background:#f2f8ff;border-color:#c8dcf8;color:#0a6fe0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:80;background:#142334;color:#fff;border-radius:12px;padding:11px 16px;font-size:12.5px;box-shadow:0 14px 34px rgba(10,20,30,.28)}
+
+/* 统计卡 */
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}
+.stat{padding:18px 20px 16px;border-radius:18px;background:linear-gradient(180deg,#fff,#f8fbff);position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(#5fb3ff,#0a6fe0)}
+.stats .stat:nth-child(2)::before{background:linear-gradient(#7fd6a8,#12a06a)}
+.stats .stat:nth-child(3)::before{background:linear-gradient(#ffc36b,#f18a1b)}
+.stat-label{font-size:12.5px;color:#6b7a8c}
+.stat-value{font-size:32px}
+.stat-sub{font-size:11.5px;margin-top:6px;color:#8b98a8}
+
+/* 表单 */
+.form-panel{padding:22px}
+.section-head{padding-bottom:11px;border-bottom:1px dashed #e9eff7;margin-bottom:16px}
+.section-head h2{position:relative;padding-left:12px}
+.section-head h2::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:15px;border-radius:2px;background:linear-gradient(#3aa0ff,#0066e0)}
+.fields{gap:14px 12px}
+.field>span{font-size:12px;color:#5b6b7e}
+.field input,.field select{background:#f6f9fd;border:1px solid #e2eaf4;border-radius:12px;padding:11px 13px;font-size:13px;transition:border .16s,background .16s,box-shadow .16s}
+.field input:hover,.field select:hover{background:#f2f7fd;border-color:#cfddee}
+.field input:focus,.field select:focus{background:#fff;border-color:#7fb2ff;outline:0;box-shadow:0 0 0 4px rgba(10,132,255,.14)}
+.field input::placeholder{color:#97a5b6}
+.region select{padding:10px 26px 10px 11px}
+.ip-hint{margin-top:7px;font-size:11.8px;color:#4f6a86;background:#eef6ff;border:1px solid #dceafd;border-radius:9px;padding:6px 10px;line-height:1.55;display:block}
+.ip-btn{display:inline-flex;align-items:center;gap:5px;background:#eef6ff;border:1px solid #d7e8ff;color:#0a6bc9;border-radius:99px;padding:3px 9px;font-size:11.5px;text-decoration:none;margin-left:2px;cursor:pointer}
+.ip-btn:hover{background:#e2f1ff;text-decoration:none;color:#0063df}
+.form-foot{margin-top:16px;padding-top:14px;border-top:1px dashed #e7eef7}
+
+/* 表格 */
+.table-wrap{border:1px solid #e8eef6;border-radius:16px;background:#fff}
+table{min-width:680px}
+th{background:#f6f9fd;color:#5a6b7e;font-size:12.2px;padding:12px 14px;border-bottom:1px solid #e8eef6;position:sticky;top:0;z-index:5}
+td{padding:12px 14px;font-size:12.8px;border-bottom:1px solid #f1f5fa}
+tbody tr:nth-child(even){background:#fcfdff}
+tbody tr:hover{background:#f6fbff}
+td.duration{font-weight:700;font-size:13px}
+td.name{max-width:360px;color:#33465c}
+#folderRows td:nth-child(2),#folderRows td:nth-child(3),#folderRows td:nth-child(4),#rows td:nth-child(2),#rows td:nth-child(3),#rows td:nth-child(4){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#folderRows th:nth-child(2),#folderRows th:nth-child(3),#folderRows th:nth-child(4),#rows th:nth-child(2),#rows th:nth-child(3),#rows th:nth-child(4){text-align:right}
+td.status,td.error{font-weight:600}
+td.status{color:#0d7a53}
+td.error{color:#b93838}
+td.status::before,td.error::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:1px;background:#12b981}
+td.error::before{background:#e5484d}
+td.error{white-space:normal}
+.empty{padding:40px 16px!important;color:#93a2b3;font-size:13px}
+td.empty::before{content:'';display:block;width:46px;height:46px;margin:0 auto 10px;border-radius:14px;border:1px dashed #d8e4f2;background:#f5f9fe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9b8c9' stroke-width='1.6'%3E%3Crect x='3' y='4.5' width='18' height='15' rx='3'/%3E%3Cpath d='M3 9.5h18'/%3E%3C/svg%3E") center/22px no-repeat}
+.search{border:1px solid #e2eaf4;background:#f6f9fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237b8ca0' stroke-width='1.8'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 12px center/16px no-repeat;padding-left:36px;border-radius:12px;height:38px}
+.search:focus{background-color:#fff;border-color:#7fb2ff;box-shadow:0 0 0 4px rgba(10,132,255,.14);outline:0}
+.mini-btn{border-radius:8px;padding:4px 9px;font-size:11.5px}
+.path-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.path-row input{flex:1 1 360px;border:1px solid #e2eaf4;background:#f6f9fd;border-radius:12px;padding:10px 13px;font:inherit;font-size:12.5px;color:#33465c}
+.path-hint{font-size:11.8px;color:#8a99ab;flex:1 1 220px}
+.meta-note{margin-top:12px;font-size:11.8px;color:#8794a4;line-height:1.7}
+.record-tools{gap:10px}
+.record-tools .button{min-height:34px;padding:7px 13px;font-size:12.2px}
+
+/* 通用按钮与弹窗 */
+.button{border-radius:12px;background:linear-gradient(180deg,#1b8cff,#0a72e8);box-shadow:0 8px 18px rgba(10,114,232,.20);min-height:42px;padding:11px 18px}
+.button:hover{box-shadow:0 10px 22px rgba(10,114,232,.26)}
+.button.secondary{background:#eef2f7;color:#33465c;border:1px solid #e3eaf3;box-shadow:none}
+.button.secondary:hover{background:#e7eef7}
+.modal-card{border-radius:20px;box-shadow:0 30px 70px rgba(16,40,70,.22)}
+.auth-card{border-radius:22px;box-shadow:0 30px 70px rgba(16,40,70,.14)}
+.auth-overlay{background:radial-gradient(900px 520px at 12% 8%,#e5f1ff,transparent 62%),radial-gradient(720px 520px at 92% 92%,#e9fbf4,transparent 58%),#f2f6fb}
+.auth-brand h1{font-size:42px;line-height:1.16}
+.auth-form input{background:#f4f8fd;border:1px solid #e2eaf4;border-radius:12px;padding:12px 14px}
+.auth-form input:focus{background:#fff;border-color:#7fb2ff;outline:0;box-shadow:0 0 0 4px rgba(10,132,255,.14)}
+.auth-tabs{border-radius:12px}
+html:has(#authOverlay:not(.hidden)){overflow:hidden}
+::selection{background:rgba(10,132,255,.18)}
+
+/* 响应式 */
+@media (max-width:1080px){
+  .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .brand-txt h1{font-size:17px}
+}
+@media (max-width:760px){
+  body{padding:14px 12px 40px}
+  .topbar{flex-wrap:wrap;border-radius:16px;top:8px}
+  .brand-txt h1{white-space:normal;font-size:16px}
+  .action-grid{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  .field.wide,.field.full{grid-column:auto}
+  .stats{grid-template-columns:1fr}
+  .stats .stat:nth-child(3){display:block}
+  .path-chip{max-width:100%}
+  .record-tools{gap:8px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style id="ui-v3-fix">
+[hidden]{display:none!important}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:74px;z-index:40;pointer-events:none;background:linear-gradient(180deg,rgba(241,243,245,.92) 0%,rgba(241,243,245,.55) 55%,rgba(241,243,245,0) 100%);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.empty{padding:26px 16px!important}
+td.empty::before{width:40px;height:40px;margin-bottom:8px;background-size:20px}
+#shotStatus{max-width:none;white-space:normal;line-height:1.55}
+#folderRows td:nth-child(3),#rows td:nth-child(4){text-align:right}
+@media (max-width:760px){body::before{height:96px}}
+</style>
+<style id="ui-v3-fix2">
+.field select{background-color:#f6f9fd;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='11' height='7' viewBox='0 0 11 7'><path d='M1 1l4.5 4.5L10 1' fill='none' stroke='%23697586' stroke-width='1.6'/></svg>");background-repeat:no-repeat;background-position:right 12px center}
+.field select:hover{background-color:#f2f7fd}
+#shotStatus{flex:1 1 320px;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+td.name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<style id="ui-v3-fix3">
+.t-folders th:nth-child(1){width:42%}
+.t-folders th:nth-child(2){width:13%}
+.t-folders th:nth-child(3){width:9%}
+.t-folders th:nth-child(4){width:13%}
+.t-folders th:nth-child(5){width:15%}
+.t-folders th:nth-child(6){width:8%}
+.t-detail th:nth-child(1){width:40%}
+.t-detail th:nth-child(2){width:10%}
+.t-detail th:nth-child(3){width:13%}
+.t-detail th:nth-child(4){width:11%}
+.t-detail th:nth-child(5){width:19%}
+.t-detail th:nth-child(6){width:7%}
+.t-records th:nth-child(1){width:auto}
+.t-records th:nth-child(2){width:110px;text-align:right}
+.t-records td:last-child{text-align:right}
+.t-records td{padding:13px 14px}
+.mini-btn.danger{background:#fff5f5;border-color:#f4d3d3;color:#c03939}
+.mini-btn.danger:hover{background:#ffecec;border-color:#efb8b8}
+.mini-btn.primary{background:#f2f8ff;border-color:#d4e4fb;color:#0a6fe0}
+#shotStatus{max-width:44ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){#shotStatus{max-width:100%;white-space:normal}}
+</style>
+<style id="ui-v3-fix4">
+@media (min-width:901px){
+  .action-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .action-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+  .stat-value{font-size:28px}
+  .topbar{flex-wrap:wrap;gap:10px}
+}
+@media (max-width:520px){
+  .user-chip{flex-wrap:wrap}
+  .brand-tags{display:none}
+}
+</style>
 </head>
 <body>
   <main class="shell">
-    <header class="head">
-      <div class="eyebrow">LOCAL VIDEO TOOL</div>
-      <div class="head-row">
-        <h1>Z-YX采集视频时长管理系统</h1>
-        <div class="user-chip hidden" id="userChip">
-          <span>当前登录：<b id="userChipName">—</b></span>
-          <span id="userChipRole"></span>
-          <button type="button" id="accountBtn">账号管理</button>
-          <button type="button" id="logoutBtn">退出登录</button>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h10L7 18h10"/></svg></span>
+        <div class="brand-txt">
+          <h1>Z-YX 采集视频时长管理</h1>
+          <div class="brand-tags"><span>本地容器解析</span><span>文件不上传</span><span>自动汇总出图</span></div>
         </div>
       </div>
-      <p>批量检查多个采集文件夹的录制时长与视频时长，并把采集员、一级场景、任务、采集时间、地区与实际地址、设备与自编号一起带进统计结果。文件只在本机读取，不会上传。</p>
+      <div class="user-chip hidden" id="userChip">
+        <span class="who">当前登录：<b id="userChipName">—</b></span>
+        <span id="userChipRole"></span>
+        <button type="button" id="accountBtn">账号管理</button>
+        <button type="button" id="logoutBtn">退出登录</button>
+      </div>
     </header>
 
-    <section class="panel" style="margin-bottom:18px">
-      <div class="picker">
-        <div><h2>一次检查多个文件夹</h2><p>选择包含所有采集文件夹的上一级目录，自动扫描全部子文件夹。也可选择单个采集目录。</p></div>
-        <div class="actions">
-          <button class="button" id="folderBtn" type="button">选择总文件夹</button>
-          <button class="button secondary" id="filesBtn" type="button">选择视频</button>
-          <input class="hidden" id="folderInput" type="file" webkitdirectory multiple>
-          <input class="hidden" id="filesInput" type="file" accept="video/*,.mkv,.avi" multiple>
+    <section class="panel action-panel" style="margin-bottom:18px">
+      <div class="action-top">
+        <div>
+          <h2 class="action-title">读取采集目录</h2>
+          <p class="action-sub">选一次上级目录，下面所有采集文件夹一次读完；也可直接沿用上次路径，不用再选。</p>
+        </div>
+        <span class="mode-pill">MP4 容器解析优先</span>
+      </div>
+
+      <div class="action-grid">
+        <button class="action-card primary" id="folderBtn" type="button">
+          <span class="ac-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.1l1.7 1.9h6.2A2.5 2.5 0 0 1 21 9.4v7.1A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></svg></span>
+          <span class="ac-text"><b>选择总文件夹</b><small>扫描全部子目录，推荐</small></span>
+        </button>
+        <button class="action-card" id="quickBtn" type="button">
+          <span class="ac-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M13.5 3 6 13.2h4.9L9.6 21l7.6-10.4h-5z"/></svg></span>
+          <span class="ac-text"><b>一键读取上次文件夹</b><small>免选择，沿用上次路径</small></span>
+        </button>
+        <button class="action-card" id="filesBtn" type="button">
+          <span class="ac-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M8 5v14M16 5v14"/></svg></span>
+          <span class="ac-text"><b>选择视频文件</b><small>只读指定的几个视频</small></span>
+        </button>
+        <input class="hidden" id="folderInput" type="file" webkitdirectory multiple>
+        <input class="hidden" id="filesInput" type="file" accept="video/*,.mkv,.avi" multiple>
+      </div>
+
+      <div class="action-foot">
+        <div class="notice" id="notice" role="status" aria-live="polite">选择文件夹后开始读取视频信息。</div>
+        <button class="retry-btn" id="retryBtn" type="button" hidden>重试失败视频</button>
+      </div>
+
+      <div class="settings" id="shotBar">
+        <div class="settings-head"><b>输出设置</b><span>读完自动落盘，省一步手动导出</span></div>
+        <div class="setting-row">
+          <label class="switch"><input type="checkbox" id="autoSaveCsv" checked><span class="track"></span><span class="sw-text">自动保存 CSV 明细与汇总</span></label>
+          <span id="saveDirLabel" class="muted path-chip">自动保存目录：未设置（默认存浏览器下载目录）</span>
+          <button class="ghost-btn" id="saveDirBtn" type="button">更换目录</button>
+        </div>
+        <div class="setting-row">
+          <label class="switch"><input type="checkbox" id="autoShot" checked><span class="track"></span><span class="sw-text">读完自动截图</span></label>
+          <span id="shotStatus" class="path-chip">截图存到「桌面\Z-YX截图」，按设备分智元 / 简智 / 盛达 / 光轮 / 凌迪</span>
+          <button class="ghost-btn" id="chooseDirBtn" type="button">更换位置</button>
         </div>
       </div>
-      <div class="notice" id="notice" role="status" aria-live="polite">选择文件夹后开始读取视频信息。</div>
       <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
     </section>
 
@@ -297,43 +550,30 @@
         <label class="field"><span>采集一级场景</span><input id="fScene" type="text" placeholder="例如：香蕉园" autocomplete="off"></label>
         <label class="field"><span>任务</span><input id="fTask" type="text" placeholder="例如：采摘" autocomplete="off"></label>
         <label class="field"><span>采集时间</span><input id="fDate" type="date"></label>
-        <div class="field wide"><span>地区</span>
+        <div class="field wide"><span>地区 <button class="linklike" id="ipLocBtn" type="button">按本机 IP 自动识别</button></span>
           <div class="region">
             <select id="rgProv" required autocomplete="off"><option value="" disabled selected>省</option></select>
             <select id="rgCity" required autocomplete="off" disabled><option value="" disabled selected>市</option></select>
             <select id="rgArea" required autocomplete="off" disabled><option value="" disabled selected>地区</option></select>
           </div>
+          <div class="ip-hint" id="ipLocHint"></div>
         </div>
-        <label class="field"><span>设备</span>
-          <select id="fDevice" required autocomplete="off">
-            <option value="" disabled selected>设备</option>
-            <option value="光轮">光轮</option>
-            <option value="简智">简智</option>
-            <option value="智元">智元</option>
-            <option value="凌迪">凌迪</option>
-            <option value="盛达">盛达</option>
-          </select>
-        </label>
-        <label class="field"><span>自编号</span><input id="fSerial" type="text" placeholder="自编号" autocomplete="off"></label>
+                <label class="field"><span>设备</span><input id="fDevice" type="text" placeholder="手动填写，如 光轮 / EGO-4B" autocomplete="off"></label>
+        <label class="field"><span>自编号</span><input id="fSerial" type="text" placeholder="手动填写，如 AZLCA610045" autocomplete="off"></label>
         <label class="field full"><span>实际地址</span><input id="fAddress" type="text" placeholder="实际地址" autocomplete="off"></label>
       </div>
       <div class="form-foot">
-        <span class="muted" style="font-size:12.5px">采集时间留空时，导出会按文件夹名里的日期自动补。</span>
+        <span class="muted" style="font-size:12.5px">采集时间默认是今天，可手动改</span>
         <button class="button secondary" id="clearInfoBtn" type="button">清空表单</button>
       </div>
     </section>
 
     <section class="stats" aria-label="时长汇总">
       <article class="panel stat"><div class="stat-label">找到的视频</div><div class="stat-value" id="videoCount">—</div><div class="stat-sub">显示数量 / 找到的视频总数</div></article>
-      <article class="panel stat"><div class="stat-label">各采集录制时长合计</div><div class="stat-value" id="recordingDuration">—</div><div class="stat-sub" id="recordingSource">按采集目录分别读取元数据后相加</div></article>
-      <article class="panel stat"><div class="stat-label">所有视频播放时长合计</div><div class="stat-value" id="playbackTotal">—</div><div class="stat-sub">多个摄像头视频会分别相加</div></article>
+      <article class="panel stat"><div class="stat-label">各采集录制时长合计</div><div class="stat-value" id="recordingDuration">—</div><div class="stat-sub" id="recordingSource">按采集目录分别读取后相加</div></article>
+      <article class="panel stat"><div class="stat-label">所有视频播放时长合计</div><div class="stat-value" id="playbackTotal">—</div><div class="stat-sub">多路摄像头会分别相加</div></article>
     </section>
 
-    <div class="shot-bar" id="shotBar">
-      <label><input type="checkbox" id="autoShot" checked> 每次读取完成后自动截图保存</label>
-      <button class="button secondary" id="chooseDirBtn" type="button">选择保存文件夹</button>
-      <span id="shotStatus">还没选文件夹，截图会先存到浏览器下载目录</span>
-    </div>
 
     <section class="panel" style="margin-bottom:18px">
       <div class="section-head"><h2>采集文件夹汇总</h2><button class="button secondary" id="exportFoldersBtn" type="button" disabled>导出文件夹汇总</button></div>
@@ -341,7 +581,7 @@
         <input id="rootPath" type="text" placeholder="正在自动读取本机路径…（用「启动工具.bat」打开会自动填好，也可手填）" autocomplete="off">
         <span class="path-hint" id="pathHint">填一次就记住；录制时长或视频时长不足 30 秒的行会出现「打开文件夹」</span>
       </div>
-      <div class="table-wrap"><table>
+      <div class="table-wrap"><table class="t-folders">
         <thead><tr><th>采集目录</th><th>录制时长</th><th>视频数</th><th>视频时长合计</th><th>状态</th><th>操作</th></tr></thead>
         <tbody id="folderRows"><tr><td colspan="6" class="empty">选择包含多个采集目录的上一级文件夹</td></tr></tbody>
       </table></div>
@@ -350,7 +590,7 @@
 
     <section class="panel">
       <div class="section-head"><h2>视频明细</h2><input class="search" id="search" type="search" placeholder="搜索文件名" aria-label="搜索文件名"><button class="button secondary" id="exportBtn" type="button" disabled>导出 CSV</button></div>
-      <div class="table-wrap"><table><thead><tr><th>文件名</th><th>时长</th><th>分辨率</th><th>文件大小</th><th>读取状态</th><th>操作</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">尚未选择视频</td></tr></tbody></table></div>
+      <div class="table-wrap"><table class="t-detail"><thead><tr><th>文件名</th><th>时长</th><th>分辨率</th><th>文件大小</th><th>读取状态</th><th>操作</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">尚未选择视频</td></tr></tbody></table></div>
       <p class="meta-note">「录制时长」是同一段采集的时间长度；「所有视频播放时长合计」会把各摄像头的并行视频相加，两者用途不同。导出的视频明细里也会带上对应的采集信息。低于 30 秒的行会在「操作」列出现「打开文件夹」按钮，需先在上方「本机根目录」填一次视频所在路径。</p>
     </section>
 
@@ -365,11 +605,11 @@
           <button class="button secondary" id="exportRecordsBtn" type="button" disabled>导出记录</button>
         </div>
       </div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>登录名</th><th>读取时间</th><th>数据时长</th><th>视频数</th><th>采集信息</th><th id="recordOpTh" class="hidden">操作</th></tr></thead>
-        <tbody id="recordRows"><tr><td colspan="5" class="empty">登录后每次读取视频都会自动记一条</td></tr></tbody>
+      <div class="table-wrap"><table class="t-records">
+        <thead><tr><th>采集信息</th><th id="recordOpTh" class="hidden">操作</th></tr></thead>
+        <tbody id="recordRows"><tr><td colspan="1" class="empty">登录后每次读取视频都会自动记一条</td></tr></tbody>
       </table></div>
-      <p class="meta-note">记录保存在本机浏览器数据库（IndexedDB）里：每次读取视频完成时写入登录名、读取时间、数据时长和视频数，同一台电脑同一浏览器下次打开还在。普通成员只能看自己的记录，页面里没有删除入口；删除单条和「清空全部记录」都只有管理员账号（含各地区的管理员）能操作。</p>
+      <p class="meta-note">记录保存在本机浏览器数据库（IndexedDB）里：每次读取视频完成时写入一条采集信息，格式为「采集时间 · 设备 · 自编号 · 姓名 · 时长 · 场景 · 任务 · 地址」，其中时长等于「各采集录制时长合计」，地址里已含省市区的不再重复前缀；同一台电脑同一浏览器下次打开还在。普通成员只能看自己的记录，页面里没有删除入口；删除单条和「清空全部记录」都只有管理员账号（含各地区的管理员）能操作。</p>
     </section>
 
     
@@ -486,16 +726,23 @@
       }
       function formatBytes(bytes){if(!Number.isFinite(bytes))return '—';if(bytes<1024*1024)return `${(bytes/1024).toFixed(0)} KB`;return `${(bytes/1024/1024).toFixed(1)} MB`}
       function isVideo(file){const ext=file.name.split('.').pop().toLowerCase();return (file.type||'').startsWith('video/')||videoExtensions.has(ext)}
-      function readMetadata(file){return new Promise(resolve=>{
+      function readOnce(file,timeoutMs){return new Promise(resolve=>{
         const video=document.createElement('video'),url=URL.createObjectURL(file);let settled=false;
         const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);video.removeAttribute('src');video.load();URL.revokeObjectURL(url);resolve(result)};
-        const timer=setTimeout(()=>finish({error:'读取超时'}),20000);
+        const timer=setTimeout(()=>finish({error:'读取超时'}),timeoutMs);
         video.preload='metadata';video.muted=true;
         video.onloadedmetadata=()=>finish(Number.isFinite(video.duration)&&video.duration>=0?{duration:video.duration,width:video.videoWidth||null,height:video.videoHeight||null}:{error:'未读到有效时长'});
         video.onerror=()=>finish({error:'浏览器无法读取此格式'});
         video.src=url;
       })}
-
+      /* 大文件（单路 300~500MB）首次容易等到超时，给一次重试并把时限放宽到 45 秒 */
+      async function readMetadata(file){
+        const first=await readOnce(file,45000);
+        if(!first.error)return first;
+        const second=await readOnce(file,45000);
+        if(!second.error)return second;
+        return {error:first.error==='读取超时'?'读取超时（已重试）':first.error};
+      }
       /* ===== 省 / 市 / 地区 三级联动 ===== */
       const RG={prov:$('rgProv'),city:$('rgCity'),area:$('rgArea')};
       const fillSelect=(sel,list,placeholder)=>{
@@ -525,26 +772,80 @@
       RG.area.addEventListener('change',saveForm);
       resetRegion();
 
+      /* ===== 按本机 IP 自动填省 / 市 / 地区 ===== */
+      const stripRegionSuffix=s=>String(s||'').replace(/[省市区县旗]/g,'').replace(/特别行政区|自治区|自治州|自治县|地区|盟|街道|镇$/g,'').trim();
+      function matchRegionOption(list,raw){
+        if(!raw)return '';
+        const list2=list||[];
+        if(list2.includes(raw))return raw;
+        const short=stripRegionSuffix(raw),hit=list2.find(v=>stripRegionSuffix(v)===short);
+        if(hit)return hit;
+        return list2.find(v=>stripRegionSuffix(v).startsWith(short)||short.startsWith(stripRegionSuffix(v)))||'';
+      }
+      async function fetchIpLoc(){
+        const info=await detectHelper(false);
+        if(info&&helperPort){
+          try{
+            const r=await(await fetch(helperUrl(helperPort,'/iploc'),{cache:'no-store'})).json();
+            if(r&&r.ok&&(r.province||r.city))return r;
+          }catch(e){}
+        }
+        try{
+          const j=await(await fetch('https://api.vore.top/api/IPdata',{cache:'no-store'})).json();
+          const d=j&&j.ipdata;
+          if(d)return {ok:true,province:d.info1||'',city:d.info2||'',district:d.info3||'',ip:(j.ipinfo&&j.ipinfo.text)||''};
+        }catch(e){}
+        return null;
+      }
+      async function fillRegionByIP(force){
+        const hint=$('ipLocHint');
+        if(!force&&RG.prov.value){
+          if(hint&&!hint.textContent)hint.textContent='地区沿用了上次的选择，点「按本机 IP 自动识别」可重新识别';
+          return true;
+        }
+        if(hint)hint.textContent='正在按本机 IP 识别地区…';
+        const loc=await fetchIpLoc();
+        if(!loc){if(hint)hint.textContent='没能识别到本机 IP 归属地，可以手动选。';return false}
+        const p=matchRegionOption(Object.keys(REGION_DATA),loc.province);
+        if(!p){if(hint)hint.textContent='IP 识别到「'+(loc.province||loc.city||'未知')+'」，不在内置地区表里，请手动选。';return false}
+        RG.prov.value=p;fillCities();
+        let c='',a='';
+        if(loc.city){
+          c=matchRegionOption(Object.keys(REGION_DATA[p]||{}),loc.city);
+          if(c){RG.city.value=c;fillAreas();if(loc.district)a=matchRegionOption(REGION_DATA[p][c]||[],loc.district);if(a)RG.area.value=a}
+        }
+        saveForm();
+        try{localStorage.setItem('video-tool-ip-loc',JSON.stringify({province:p,city:c||'',area:a||'',at:Date.now()}))}catch(e){}
+        if(hint)hint.textContent='已按本机 IP 识别：'+[p,c,a].filter(Boolean).join(' · ')+(loc.ip?'（IP '+loc.ip+'）':'')+'，可直接改';
+        return true;
+      }
+      $('ipLocBtn').addEventListener('click',()=>fillRegionByIP(true));
+
       /* ===== 采集信息 ===== */
       const guessDate=text=>{
         const m=String(text||'').match(/(20\d{2})[_\-\/]?(\d{2})[_\-\/]?(\d{2})/);
         return m?`${m[1]}-${m[2]}-${m[3]}`:'';
       };
-      const currentDefaults=()=>({
+      const todayStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+      const cachedLocOf=()=>{try{const v=JSON.parse(localStorage.getItem('video-tool-ip-loc')||'null');return v&&v.province?v:null}catch(e){return null}};
+      const currentDefaults=()=>{const loc=cachedLocOf()||{};return({
         collector:$('fCollector').value.trim(),
         scene:$('fScene').value.trim(),
         task:$('fTask').value.trim(),
-        date:$('fDate').value,
-        province:RG.prov.value,
-        city:RG.city.value,
-        area:RG.area.value,
+        date:$('fDate').value||todayStr(),
+        province:RG.prov.value||loc.province||'',
+        city:RG.city.value||loc.city||'',
+        area:RG.area.value||loc.area||'',
         address:$('fAddress').value.trim(),
         device:$('fDevice').value,
         serial:$('fSerial').value.trim()
-      });
+      })};
       function infoOf(group){
-        const d=currentDefaults();
-        return {collector:d.collector,scene:d.scene,task:d.task,date:d.date||guessDate(group.path||group.name),province:d.province,city:d.city,area:d.area,address:d.address,device:d.device,serial:d.serial};
+        const d=currentDefaults(),g=group||{};
+        return {collector:d.collector,scene:d.scene,task:d.task,
+          date:d.date||todayStr(),
+          province:d.province,city:d.city,area:d.area,address:d.address,
+          device:d.device||'',serial:d.serial||''};
       }
 
       const STORE='video-tool-collect-info';
@@ -585,11 +886,11 @@
           return;
         }
         $('rows').innerHTML=shown.map(row=>`<tr>`
-          +`<td class="name" data-label="文件名">${esc(row.name)}</td>`
+          +`<td class="name" title="${esc(row.name)}" data-label="文件名">${esc(row.name)}</td>`
           +`<td class="duration" data-label="时长">${row.duration==null?'—':formatDuration(row.duration)}</td>`
           +`<td data-label="分辨率">${row.width&&row.height?`${row.width} × ${row.height}`:'—'}</td>`
           +`<td data-label="文件大小">${formatBytes(row.size)}</td>`
-          +`<td class="${row.error?'error':'status'}" data-label="状态">${esc(row.error||'已读取')}</td>`
+          +`<td class="${row.error?'error':'status'}" data-label="状态">${esc(row.error||('已读取'+(row.via?'（'+row.via+'）':'')))}</td>`
           +`<td class="ops" data-label="操作">${shortVideo(row)?`<button class="mini-btn primary" data-open-folder="${esc(dirOf(row.name))}" title="在浏览器里打开这个视频所在的文件夹">打开文件夹</button>`:'<span class="muted">—</span>'}</td>`
           +`</tr>`).join('');
       }
@@ -602,7 +903,7 @@
           const rows=allRows.filter(row=>row.group===g),known=rows.filter(row=>row.duration!=null),failed=rows.filter(row=>row.error).length;
           const total=known.reduce((sum,row)=>sum+row.duration,0);
           return `<tr>`
-            +`<td class="name" data-label="采集目录">${esc(g.path||'所选视频')}</td>`
+            +`<td class="name" title="${esc(g.path||'所选视频')}" data-label="采集目录">${esc(g.path||'所选视频')}</td>`
             +`<td class="duration" data-label="录制时长">${formatDuration(g.duration)}${g.duration!=null?`<br><small>${g.duration.toFixed(3)} 秒</small>`:''}</td>`
             +`<td data-label="视频数">${g.count}</td>`
             +`<td data-label="时长合计">${known.length?formatDuration(total)+(known.length<g.count?'（部分）':''):'—'}</td>`
@@ -775,7 +1076,6 @@
       function pauseRender(){ if(renderTimer)return true; renderTimer=setTimeout(()=>{renderTimer=0;updateStats();renderFolders()},250); return false }
 
       async function inspect(files){
-        if(busy)return;
         busy=true;$('folderBtn').disabled=true;$('filesBtn').disabled=true;
         try{
         const list=[...files],videos=list.filter(isVideo).sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,'zh-CN'));
@@ -788,7 +1088,7 @@
           if(byPath.has(path)){const g=byPath.get(path);g.duration=null;g.error='同一目录有多份元数据，未累计';continue}
           const g={path,duration:null,count:0,error:'元数据缺少有效时长'};
           pushGroup(g);
-          try{const data=JSON.parse(await file.text()),duration=data&&data.recording&&data.recording.duration_sec;if(typeof duration==='number'&&Number.isFinite(duration)&&duration>=0){g.duration=duration;g.error=''}}catch{ g.error='元数据无法解析' }
+          try{const data=JSON.parse(await file.text()),duration=data&&data.recording&&data.recording.duration_sec;if(typeof duration==='number'&&Number.isFinite(duration)&&duration>=0){g.duration=duration;g.error=''}if(data&&data.device){g.metaDevice=data.device.name||'';g.metaSerial=data.device.serial_number||''}if(data&&data.recording&&data.recording.start_time)g.metaDate=String(data.recording.start_time).slice(0,10)}catch{ g.error='元数据无法解析' }
         }
         const assignment=new Map();
         for(const file of videos){
@@ -801,15 +1101,359 @@
         if(!videos.length){$('notice').textContent='所选内容中没有找到支持的视频文件。';return}
         $('notice').textContent=`找到 ${videos.length} 个视频，正在读取时长…`;
         let next=0,done=0;const results=new Array(videos.length);
-        const worker=async()=>{while(true){const index=next++;if(index>=videos.length)return;const file=videos[index];const info=await readMetadata(file);results[index]={name:filePath(file),size:file.size,group:assignment.get(file),...info};done++;$('notice').textContent=`正在读取视频信息：${done} / ${videos.length}`;allRows=results.filter(Boolean);if(!pauseRender()){updateStats();renderFolders()}}};
+        const worker=async()=>{while(true){const index=next++;if(index>=videos.length)return;const file=videos[index];let info=await probeMp4Safe(file);if(info){info={duration:info.duration,width:info.width,height:info.height,via:'容器解析'}}else{info=await readMetadata(file);if(!info.error)info={...info,via:'浏览器解码'}};results[index]={name:filePath(file),size:file.size,group:assignment.get(file),file,...info};done++;$('notice').textContent=`正在读取视频信息：${done} / ${videos.length}`;allRows=results.filter(Boolean);if(!pauseRender()){updateStats();renderFolders()}}};
         await Promise.all(Array.from({length:Math.min(4,videos.length)},worker));
         allRows=results;updateStats();
         logReading();
         saveSnapshot();
+        autoSaveDeliver();
         const failed=allRows.filter(row=>row.error).length;
+        collectFailedFromRows();
         $('notice').textContent=failed?`读取完成：${videos.length-failed} 个成功，${failed} 个格式无法读取。`:`读取完成，共 ${videos.length} 个视频。`;
         }catch(error){$('notice').textContent='读取失败：'+error.message}finally{busy=false;$('folderBtn').disabled=false;$('filesBtn').disabled=false;updateStats();renderFolders()}
       }
+
+      /* ===== 免选文件夹：直接让本机助手把整目录扫出来再读 ===== */
+      /* ===== MP4 容器解析：直接读 moov/mvex/moof 算时长，不依赖浏览器解码 ==== */
+      const MP4_EXT=['mp4','m4v','mov','3gp'];
+      const u32=(b,o)=>((b[o]<<24)|(b[o+1]<<16)|(b[o+2]<<8)|b[o+3])>>>0;
+      const u64=(b,o)=>u32(b,o)*4294967296+u32(b,o+4);
+      const fourcc=(b,o)=>String.fromCharCode(b[o],b[o+1],b[o+2],b[o+3]);
+      function boxAtFile(fetchRange,pos){
+        return fetchRange(pos,pos+16).then(h=>{
+          if(!h||h.length<8)return null;
+          let size=u32(h,0);const type=fourcc(h,4);
+          if(size===1&&h.length>=16)size=u64(h,8);else if(size===0)size=-1;
+          return {type,size,header:size===1?16:8};
+        });
+      }
+      async function probeMp4Blob(file){
+        const total=file.size,name=(file.name||'').toLowerCase();
+        const ext=(name.split('.').pop()||'');
+        if(!MP4_EXT.includes(ext))throw new Error('非 MP4 容器');
+        if(total<16)throw new Error('文件过小');
+        const range=async(a,b)=>new Uint8Array(await file.slice(a,Math.min(b,file.size)).arrayBuffer());
+        let pos=0,moovOff=-1,moovSize=0;const moofs=[];let guard=0;
+        while(pos+8<=total&&guard++<100000){
+          const h=await range(pos,pos+16);
+          let size=u32(h,0);const type=fourcc(h,4);
+          if(size===1&&h.length>=16)size=u64(h,8);else if(size===0)size=total-pos;
+          if(size<8)break;
+          if(type==='moov'){moovOff=pos;moovSize=size}
+          else if(type==='moof'){if(moofs.length<50000)moofs.push(pos)}
+          pos+=size;
+        }
+        if(moovOff<0)throw new Error('没有找到 moov');
+        if(moovSize>64*1024*1024)throw new Error('moov 过大');
+        const M=await range(moovOff,moovOff+moovSize);
+        let timeScale=0,mvhdDur=0,mehdDur=0,hasMvhd=false,w=0,h2=0,videoTrack=0,videoTS=0;
+        const trex=new Map();
+        const walk=(start,end,depth)=>{};
+        let off=8,g2=0;
+        while(off+8<=M.length&&g2++<20000){
+          let size=u32(M,off);const type=fourcc(M,off+4);
+          if(size===1&&off+16<=M.length)size=u64(M,off+8);else if(size===0)size=M.length-off;
+          if(size<8||off+size>M.length)break;
+          const body=off+8;
+          if(type==='mvhd'){
+            const v=M[body];
+            if(v===1){timeScale=u32(M,body+20);mvhdDur=u64(M,body+24)}
+            else{timeScale=u32(M,body+12);mvhdDur=u32(M,body+16)}
+            hasMvhd=true;
+          }else if(type==='mvex'){
+            let m=body,g4=0;
+            while(m+8<=off+size&&g4++<5000){
+              let msz=u32(M,m);const mty=fourcc(M,m+4);
+              if(msz===1&&m+16<=M.length)msz=u64(M,m+8);else if(msz===0)msz=(off+size)-m;
+              if(msz<8)break;
+              if(mty==='mehd'){const mb=m+8,ver=M[mb];mehdDur=ver===1?u64(M,mb+4):u32(M,mb+4)}
+              else if(mty==='trex'){const tb=m+8;trex.set(u32(M,tb+4),u32(M,tb+12))}
+              m+=msz;
+            }
+          }else if(type==='trak'){
+            let trackId=0,isVideo=false,trakTS=0;
+            let t=off+8,g3=0;
+            while(t+8<=off+size&&g3++<3000){
+              let tsz=u32(M,t);const tty=fourcc(M,t+4);
+              if(tsz===1&&t+16<=M.length)tsz=u64(M,t+8);else if(tsz===0)tsz=(off+size)-t;
+              if(tsz<8)break;
+              const tb=t+8;
+              if(tty==='tkhd'){
+                const v=M[tb];
+                let tail;
+                if(v===1){trackId=u32(M,tb+20);tail=tb+4+8+8+4+4+8+8+2+2+2+2+36}
+                else{trackId=u32(M,tb+12);tail=tb+4+4+4+4+4+4+8+2+2+2+2+36}
+                if(!w&&tail+8<=M.length){w=u32(M,tail);h2=u32(M,tail+4)}
+              }else if(tty==='mdia'){
+                let d=tb,g5=0;
+                while(d+8<=t+tsz&&g5++<2000){
+                  let dsz=u32(M,d);const dty=fourcc(M,d+4);
+                  if(dsz===1&&d+16<=M.length)dsz=u64(M,d+8);else if(dsz===0)dsz=(t+tsz)-d;
+                  if(dsz<8)break;
+                  if(dty==='mdhd'){const mb=d+8,v=M[mb];trakTS=v===1?u32(M,mb+20):u32(M,mb+12)}
+                  else if(dty==='hdlr'){const hb=d+8;if(hb+12<=M.length&&fourcc(M,hb+8)==='vide')isVideo=true}
+                  d+=dsz;
+                }
+              }
+              t+=tsz;
+            }
+            if(isVideo&&!videoTrack&&trackId){videoTrack=trackId;videoTS=trakTS}
+          }
+          off+=size;
+        }
+        if(!hasMvhd)throw new Error('moov 里没有 mvhd');
+        if(timeScale<=0)throw new Error('时间刻度异常');
+        const wOut=Math.floor(w/65536),hOut=Math.floor(h2/65536);
+        if(mvhdDur>0)return {duration:mvhdDur/timeScale,width:wOut,height:hOut};
+        if(mehdDur>0)return {duration:mehdDur/timeScale,width:wOut,height:hOut};
+        if(!moofs.length)throw new Error('时长字段为 0');
+        let ticks=0;
+        for(const moofPos of moofs){
+          const mh=await range(moofPos,moofPos+16);
+          if(!mh||mh.length<8)continue;
+          let msz=u32(mh,0);if(msz===1&&mh.length>=16)msz=u64(mh,8);else if(msz===0)msz=total-moofPos;
+          if(msz<8||msz>32*1024*1024)continue;
+          const moof=await range(moofPos,moofPos+msz);
+          let o2=8,g6=0;
+          while(o2+8<=moof.length&&g6++<2000){
+            let sz2=u32(moof,o2);const ty2=fourcc(moof,o2+4);
+            if(sz2===1&&o2+16<=moof.length)sz2=u64(moof,o2+8);else if(sz2===0)sz2=moof.length-o2;
+            if(sz2<8)break;
+            if(ty2==='traf'){
+              let trafTrack=0,trafDef=0,total2=0,hasDur=false;
+              let r3=o2+8,g7=0;
+              while(r3+8<=o2+sz2&&g7++<2000){
+                let sz3=u32(moof,r3);const ty3=fourcc(moof,r3+4);
+                if(sz3===1&&r3+16<=moof.length)sz3=u64(moof,r3+8);else if(sz3===0)sz3=(o2+sz2)-r3;
+                if(sz3<8)break;
+                if(ty3==='tfhd'){
+                  const flags=u32(moof,r3+8)&0xFFFFFF,fb=r3+8;
+                  trafTrack=u32(moof,fb+4);
+                  let cur=fb+8;
+                  if(flags&0x000001)cur+=8;
+                  if(flags&0x000002)cur+=4;
+                  if(flags&0x000008){trafDef=u32(moof,cur);cur+=4}
+                }else if(ty3==='trun'){
+                  const flags=u32(moof,r3+8)&0xFFFFFF,tb2=r3+8;
+                  const count=u32(moof,tb2+4);
+                  let cur=tb2+8;
+                  if(flags&0x000001)cur+=4;
+                  if(flags&0x000004)cur+=4;
+                  const durPer=!!(flags&0x000100),sizePer=!!(flags&0x000200),flagPer=!!(flags&0x000400),ctoPer=!!(flags&0x000800);
+                  if(durPer){
+                    for(let k=0;k<count;k++){
+                      if(cur+4>moof.length)break;
+                      total2+=u32(moof,cur);cur+=4;
+                      if(sizePer)cur+=4;
+                      if(flagPer)cur+=4;
+                      if(ctoPer)cur+=4;
+                    }
+                    hasDur=true;
+                  }else{
+                    let def=trafDef||trex.get(trafTrack)||0;
+                    if(def>0){total2+=count*def;hasDur=true}
+                  }
+                }
+                r3+=sz3;
+              }
+              if(hasDur&&trafTrack>0&&(!videoTrack||trafTrack===videoTrack))ticks+=total2;
+            }
+            o2+=sz2;
+          }
+        }
+        if(ticks<=0)throw new Error('分片里没读到样本时长');
+        const scale=videoTS>0?videoTS:timeScale;
+        return {duration:ticks/scale,width:wOut,height:hOut};
+      }
+      async function probeMp4Safe(file){
+        try{ const r=await probeMp4Blob(file); if(r&&isFinite(r.duration)&&r.duration>0)return r; }catch(e){}
+        return null;
+      }
+      async function probeMp4Url(port,abs){
+        try{
+          const res=await fetch(helperUrl(port,'/probe','?p='+encodeURIComponent(abs)),{cache:'no-store'});
+          const j=await res.json();
+          if(j&&j.ok&&isFinite(j.duration)&&j.duration>0)return {duration:j.duration,width:j.width,height:j.height,via:'容器解析'};
+        }catch(e){}
+        return null;
+      }
+      /* ===== 失败重试：对读不出来的视频再跑一次容器解析/解码 ===== */
+      let failedQueue=[];
+      function setRetryVisible(n){
+        const btn=$('retryBtn'); if(!btn)return;
+        btn.hidden=!n; btn.textContent='重试失败视频（'+n+'）';
+      }
+      function collectFailedFromRows(){
+        failedQueue=allRows.filter(r=>r.error).map(r=>({row:r,abs:r.abs||'',file:r.file||null,url:r.abs?helperUrl(helperPort,'/file','?p='+encodeURIComponent(r.abs)):''}));
+        setRetryVisible(failedQueue.length);
+      }
+      async function retryFailed(){
+        if(!failedQueue.length||busy)return;
+        busy=true;$('retryBtn').disabled=true;
+        try{
+          let done=0,left=0;
+          for(const item of failedQueue){
+            $('notice').textContent=`正在重试失败视频：${done+1} / ${failedQueue.length}`;
+            let info=null;
+            if(item.abs)info=await probeMp4Url(helperPort,item.abs);
+            if(!info&&item.file)info=await probeMp4Safe(item.file);
+            if(!info&&item.url)info=await readUrlMetadata(item.url);
+            if(!info&&item.file)info=await readMetadata(item.file);
+            if(info&&!info.error&&isFinite(info.duration)){
+              item.row.duration=info.duration;
+              if(info.width)item.row.width=info.width;
+              if(info.height)item.row.height=info.height;
+              item.row.via=info.via||'重试成功';
+              delete item.row.error;
+              done++;
+            }else{ left++; item.row.error=(info&&info.error)||'仍无法读取'; }
+            updateStats();renderFolders();
+          }
+          saveSnapshot();autoSaveDeliver();
+          $('notice').textContent=left?`重试完成：${done} 个成功，${left} 个仍失败。`:`重试完成：${done} 个视频全部读到时长。`;
+          collectFailedFromRows();
+        }finally{ busy=false;$('retryBtn').disabled=false;updateStats();renderFolders(); }
+      }
+      function readUrlOnce(url,timeoutMs){return new Promise(resolve=>{
+        const video=document.createElement('video');let settled=false;
+        const finish=result=>{if(settled)return;settled=true;clearTimeout(timer);video.removeAttribute('src');video.load();resolve(result)};
+        const timer=setTimeout(()=>finish({error:'读取超时'}),timeoutMs);
+        video.preload='metadata';video.muted=true;
+        video.onloadedmetadata=()=>{
+          const d=(Number.isFinite(video.duration)&&video.duration>=0)?video.duration:null;
+          if(d==null)finish({error:'未读到有效时长'});
+          else finish({duration:d,width:video.videoWidth||null,height:video.videoHeight||null});
+        };
+        video.onerror=()=>finish({error:'浏览器无法读取此格式'});
+        video.src=url;
+      })}
+      async function readUrlMetadata(url){
+        const first=await readUrlOnce(url,45000);
+        if(!first.error)return first;
+        const second=await readUrlOnce(url,45000);
+        if(!second.error)return second;
+        return {error:first.error==='读取超时'?'读取超时（已重试）':first.error};
+      }
+      const helperUrl=(port,path,query)=>'http://127.0.0.1:'+port+path+(query||'');
+
+      async function readViaHelper(){
+        const info=await detectHelper(true);
+        if(!info){$('notice').textContent='没找到本机助手：请先双击运行 Z-YX采集视频时长管理系统.exe，再刷新本页。';return}
+        let root=(getRootPath()||info.root||'').trim();
+        if(!root){$('notice').textContent='还没有上次的文件夹：请先用「选择总文件夹」选一次，之后就能一键读取。';return}
+        if(busy){$('notice').textContent='正在读取，请稍候…';return}
+        busy=true;$('folderBtn').disabled=true;$('filesBtn').disabled=true;$('quickBtn').disabled=true;
+        try{
+          $('notice').textContent='正在扫描文件夹：'+root;
+          try{ await fetch(helperUrl(helperPort,'/saveroot','?p='+encodeURIComponent(root)),{cache:'no-store'}) }catch(e){}
+          const res=await fetch(helperUrl(helperPort,'/list','?p='+encodeURIComponent(root)),{cache:'no-store'});
+          const data=await res.json();
+          if(!data||!data.ok)throw new Error((data&&data.error)||'扫描目录失败');
+          if(data.root&&data.root!==root){root=data.root;try{localStorage.setItem(ROOT_KEY,root)}catch(e){}}
+          const files=data.files||[];
+          if(!files.length){$('notice').textContent='这个文件夹里没有找到视频或 meta.json。';return}
+          groups=[];allRows=[];$('search').value='';updateStats();
+          const byPath=new Map(),pushGroup=g=>{byPath.set(g.path,g);groups.push(g)};
+          const metas=files.filter(f=>f.kind==='meta'),vids=files.filter(f=>f.kind==='video');
+          $('notice').textContent='正在读取采集元数据…';
+          for(const m of metas){
+            const path=parent(m.rel);
+            if(byPath.has(path)){const g=byPath.get(path);g.duration=null;g.error='同一目录有多份元数据，未累计';continue}
+            const g={path,duration:null,count:0,error:'元数据缺少有效时长'};pushGroup(g);
+            try{
+              const r=await fetch(helperUrl(helperPort,'/file','?p='+encodeURIComponent(m.abs)),{cache:'no-store'});
+              const j=await r.json(),d=j&&j.recording&&j.recording.duration_sec;
+              if(typeof d==='number'&&Number.isFinite(d)&&d>=0){g.duration=d;g.error=''}
+              if(j&&j.device){g.metaDevice=j.device.name||'';g.metaSerial=j.device.serial_number||''}
+              if(j&&j.recording&&j.recording.start_time)g.metaDate=String(j.recording.start_time).slice(0,10)
+            }catch(e){g.error='元数据无法解析'}
+          }
+          const assignment=new Map();
+          for(const v of vids){
+            const path=v.rel,candidates=groups.filter(g=>g.path===''||path.startsWith(g.path+'/')).sort((a,b)=>b.path.length-a.path.length);
+            let group=candidates[0];
+            if(!group){const directory=parent(path).replace(/\/part\d+$/i,'');group=byPath.get(directory);if(!group){group={path:directory,duration:null,count:0,error:'缺少采集元数据'};pushGroup(group)}}
+            group.count++;assignment.set(v,group);
+          }
+          groups.sort((a,b)=>a.path.localeCompare(b.path,'zh-CN'));renderFolders();
+          if(!vids.length){$('notice').textContent='这个文件夹里没有找到视频文件。';return}
+          $('notice').textContent=`找到 ${vids.length} 个视频，正在读取时长…`;
+          let next=0,done=0;const results=new Array(vids.length);
+          const worker=async()=>{while(true){
+            const index=next++;if(index>=vids.length)return;
+            const v=vids[index],url=helperUrl(helperPort,'/file','?p='+encodeURIComponent(v.abs));
+            let info2=await probeMp4Url(helperPort,v.abs);if(!info2){info2=await readUrlMetadata(url);if(!info2.error)info2={...info2,via:'浏览器解码'}};
+            results[index]={name:v.rel,size:v.size,group:assignment.get(v),abs:v.abs,...info2};
+            done++;$('notice').textContent=`正在读取视频信息：${done} / ${vids.length}`;
+            allRows=results.filter(Boolean);if(!pauseRender()){updateStats();renderFolders()}
+          }};
+          await Promise.all(Array.from({length:Math.min(4,vids.length)},worker));
+          allRows=results;updateStats();
+          logReading();
+          saveSnapshot();
+          autoSaveDeliver();
+          const failed=allRows.filter(row=>row.error).length;
+          collectFailedFromRows();
+          $('notice').textContent=failed?`读取完成：${vids.length-failed} 个成功，${failed} 个格式无法读取。`:`读取完成，共 ${vids.length} 个视频（免选文件夹）。`;
+        }catch(error){$('notice').textContent='读取失败：'+(error.message||error)}
+        finally{busy=false;$('folderBtn').disabled=false;$('filesBtn').disabled=false;$('quickBtn').disabled=false;updateStats();renderFolders()}
+      }
+
+      /* ===== 自动保存 CSV（不需要每次弹窗选位置）===== */
+      const SAVE_KEY='video-tool-savedir';
+      const getSavedDir=()=>{try{return localStorage.getItem(SAVE_KEY)||''}catch(e){return''}};
+      function setSavedDirLabel(dir){
+        const label=$('saveDirLabel');
+        if(!label)return;
+        label.textContent=dir?('自动保存目录：'+dir):'自动保存目录：未设置（默认存浏览器下载目录）';
+      }
+      async function refreshSaveDir(){
+        const local=getSavedDir();
+        if(local){setSavedDirLabel(local);return}
+        try{
+          const info=await detectHelper(false);
+          if(!info)return;
+          const r=await (await fetch(helperUrl(helperPort,'/savecfg'),{cache:'no-store'})).json();
+          if(r&&r.ok&&r.saveDir){try{localStorage.setItem(SAVE_KEY,r.saveDir)}catch(e){};setSavedDirLabel(r.saveDir)}
+        }catch(e){}
+      }
+      function stampText(){
+        const d=new Date(),p=n=>String(n).padStart(2,'0');
+        return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+      }
+      async function autoSaveDeliver(){
+        if(!$('autoSaveCsv').checked)return;
+        if(!allRows.length)return;
+        const stamp=stampText();
+        const items=[['Z-YX采集文件夹汇总_'+stamp+'.csv',csvText(folderRows())],['Z-YX采集视频明细_'+stamp+'.csv',csvText(detailRows())]];
+        const info=await detectHelper(false);
+        let saved=[];
+        for(const [name,text] of items){
+          if(info&&helperPort){
+            try{
+              const res=await fetch(helperUrl(helperPort,'/save','?name='+encodeURIComponent(name)),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:new Blob([text],{type:'text/csv;charset=utf-8'})});
+              const r=await res.json();
+              if(r&&r.ok){saved.push(r.path);continue}
+            }catch(e){}
+          }
+          break;
+        }
+        if(saved.length===items.length){$('notice').textContent+='　已自动保存：'+saved.length+' 个 CSV';return}
+        // 助手没设置目录时，退回到浏览器里授权过的保存文件夹
+        if(shotDir){
+          try{
+            for(const [name,text] of items)await writeShotToDir(new Blob(['\uFEFF'+text.replace(/^\uFEFF/,'')],{type:'text/csv;charset=utf-8'}),name);
+            $('notice').textContent+='　已自动保存到「'+shotDir.name+'」';return;
+          }catch(e){}
+        }
+        // 最后退回：直接下载
+        items.forEach(([name,text])=>{
+          const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+          a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        });
+        $('notice').textContent+='　CSV 已下载到浏览器下载目录（想固定位置就点「设置自动保存目录」）';
+      }
+
 
       const filePath=file=>file.webkitRelativePath||file.name;
       const parent=path=>path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
@@ -818,6 +1462,24 @@
       $('filesBtn').addEventListener('click',()=>$('filesInput').click());
       $('folderInput').addEventListener('change',event=>{if(event.target.files.length)inspect(event.target.files);event.target.value=''});
       $('filesInput').addEventListener('change',event=>{if(event.target.files.length)inspect(event.target.files);event.target.value=''});
+      $('quickBtn').addEventListener('click',()=>readViaHelper());
+      $('retryBtn').addEventListener('click',()=>retryFailed());
+      $('saveDirBtn').addEventListener('click',async()=>{
+        const info=await detectHelper(true);
+        if(!info){$('notice').textContent='设置自动保存目录需要本机助手：请先运行 Z-YX采集视频时长管理系统.exe。';return}
+        try{
+          const res=await fetch(helperUrl(helperPort,'/pickdir'),{cache:'no-store'});
+          const r=await res.json();
+          if(r&&r.ok&&r.dir){try{localStorage.setItem(SAVE_KEY,r.dir)}catch(e){};setSavedDirLabel(r.dir);$('notice').textContent='已设置自动保存目录：'+r.dir}
+          else $('notice').textContent='没有选择目录。';
+        }catch(e){$('notice').textContent='设置失败：'+(e.message||e)}
+      });
+      (function initAutoSave(){
+        let on='1';try{on=localStorage.getItem('video-tool-autocsv')??'1'}catch(e){}
+        $('autoSaveCsv').checked=on==='1';
+        $('autoSaveCsv').addEventListener('change',()=>{try{localStorage.setItem('video-tool-autocsv',$('autoSaveCsv').checked?'1':'0')}catch(e){}});
+        refreshSaveDir();
+      })();
       $('search').addEventListener('input',updateStats);
 
       ['fCollector','fScene','fTask','fDate','fAddress','fDevice','fSerial'].forEach(id=>$(id).addEventListener('change',saveForm));
@@ -826,26 +1488,31 @@
         $('fDevice').value='';
         resetRegion();
         try{localStorage.removeItem(STORE)}catch(e){}
+        fillRegionByIP(false);
         $('notice').textContent='采集信息已清空，重新填写即可。';
       });
 
-      function downloadCSV(rows,name){
+      function csvText(rows){
         const cell=value=>{let text=String(value??'');if(/^[=+@\-\t\r\n]/.test(text))text="'"+text;return `"${text.replace(/"/g,'""')}"`};
-        const csv='\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
+        return '\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n');
+      }
+      function downloadCSV(rows,name){
+        const csv=csvText(rows);
         const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
       }
-      $('exportFoldersBtn').addEventListener('click',()=>downloadCSV([
-        ['采集目录','采集员姓名','一级场景','任务','采集时间','省','市','地区','实际地址','设备','自编号','录制时长（秒）','视频数','已读取视频时长合计（秒）','失败视频数','元数据状态'],
+      function folderRows(){
+        return [['采集目录','采集员姓名','一级场景','任务','采集时间','省','市','地区','实际地址','设备','自编号','录制时长（秒）','视频数','已读取视频时长合计（秒）','失败视频数','元数据状态'],
         ...groups.map(g=>{
           const rows=allRows.filter(r=>r.group===g),known=rows.filter(r=>r.duration!=null),info=infoOf(g);
           return [g.path,info.collector,info.scene,info.task,info.date,info.province,info.city,info.area,info.address,info.device,info.serial,g.duration??'',g.count,known.length?known.reduce((sum,r)=>sum+r.duration,0):'',rows.filter(r=>r.error).length,g.error||'元数据有效'];
-        })
-      ],'采集文件夹汇总.csv'));
-      $('exportBtn').addEventListener('click',()=>{
-        const rows=[['文件名','采集员姓名','一级场景','任务','采集时间','省','市','地区','实际地址','设备','自编号','时长（秒）','分辨率','文件大小（字节）','读取状态'],
-          ...allRows.map(row=>{const g=row.group||{},info=infoOf(g);return [row.name,info.collector,info.scene,info.task,info.date,info.province,info.city,info.area,info.address,info.device,info.serial,row.duration??'',row.width&&row.height?`${row.width}x${row.height}`:'',row.size,row.error||'已读取']})];
-        downloadCSV(rows,'Z-YX 采集视频时长明细.csv');
-      });
+        })];
+      }
+      function detailRows(){
+        return [['文件名','采集员姓名','一级场景','任务','采集时间','省','市','地区','实际地址','设备','自编号','时长（秒）','分辨率','文件大小（字节）','读取状态'],
+        ...allRows.map(row=>{const g=row.group||{},info=infoOf(g);return [row.name,info.collector,info.scene,info.task,info.date,info.province,info.city,info.area,info.address,info.device,info.serial,row.duration??'',row.width&&row.height?`${row.width}x${row.height}`:'',row.size,row.error||('已读取'+(row.via?'（'+row.via+'）':''))]})];
+      }
+      $('exportFoldersBtn').addEventListener('click',()=>downloadCSV(folderRows(),'采集文件夹汇总.csv'));
+      $('exportBtn').addEventListener('click',()=>downloadCSV(detailRows(),'Z-YX 采集视频时长明细.csv'));
 
       /* ===== 本地数据库：IndexedDB，不可用时退回 localStorage ===== */
       const DB_NAME='video-tool-db',DB_VER=1,LS_KEY='video-tool-db-fallback',SESSION_KEY='video-tool-session';
@@ -1132,6 +1799,8 @@
         const d=currentDefaults();
         const videoSec=allRows.reduce((sum,row)=>sum+(row.duration||0),0);
         const recordSec=groups.reduce((sum,g)=>sum+(g.duration||0),0);
+        const firstGroup=groups[0]||{};
+        const info=infoOf(firstGroup);
         const rec={
           user:currentUser.username,
           userLabel:currentUser.display||currentUser.username,
@@ -1140,12 +1809,25 @@
           videoSec,
           recordSec,
           folders:groups.length,
-          scene:d.scene,task:d.task,device:d.device,serial:d.serial,
+          collector:d.collector,
+          date:info.date||'',
+          address:d.address,
+          province:d.province,city:d.city,area:d.area,
+          scene:d.scene,task:d.task,device:info.device,serial:info.serial,
           place:[d.province,d.city,d.area].filter(Boolean).join('·')
         };
         try{ await dbAddRecord(rec) }catch(e){}
         renderRecords();
       }
+      const recordSecOf=r=>(typeof r.recordSec==='number'?r.recordSec:(r.videoSec||0));
+      const fullAddressOf=r=>{
+        const parts=[r.province,r.city,r.area].filter(Boolean).concat(!r.province&&r.place?String(r.place).split('·').filter(Boolean):[]),addr=String(r.address||'').trim();
+        if(!addr)return parts.length?parts.join('·'):'地址未填';
+        if(!parts.length)return addr;
+        const hits=parts.filter(x=>addr.includes(x)).length;
+        return hits>=2?addr:(parts.join('·')+'·'+addr);
+      };
+      const recordInfoOf=r=>[r.date,r.device,r.serial,r.collector,formatDuration(recordSecOf(r)),r.scene,r.task,fullAddressOf(r)].filter(Boolean).join(' · ');
       async function renderRecords(){
         let list=[];
         try{ list=await dbListRecords() }catch(e){ list=[] }
@@ -1154,16 +1836,12 @@
         else if(currentUser){ list=list.filter(r=>r.user===currentUser.username) }
         list.sort((a,b)=>b.at-a.at);
         recordCache=list;
-        const cols=admin?6:5;
+        const cols=admin?2:1;
         $('recordCount').textContent=`共 ${list.length} 条`;
         $('recordHint').textContent=admin?'· 删除仅管理员可用':'· 仅显示你自己的记录';
         $('exportRecordsBtn').disabled=!list.length;
         $('recordRows').innerHTML=list.length?list.slice(0,100).map(r=>`<tr>`
-            +`<td data-label="登录名">${esc(r.userLabel||r.user)}</td>`
-            +`<td data-label="读取时间">${formatStamp(r.at)}</td>`
-            +`<td class="duration" data-label="数据时长">${formatDuration(r.videoSec||0)}</td>`
-            +`<td data-label="视频数">${r.videos??'—'}</td>`
-            +`<td class="name" data-label="采集信息">${esc([r.scene,r.task,r.device,r.serial,r.place].filter(Boolean).join(' · ')||'—')}</td>`
+            +`<td class="name" data-label="采集信息">${esc(recordInfoOf(r)||'—')}</td>`
             +(admin?`<td class="ops" data-label="操作"><button class="mini-btn danger" data-del-record="${r.id}">删除</button></td>`:'')
             +`</tr>`).join(''):`<tr><td colspan="${cols}" class="empty">${admin?'还没有读取记录':'你还没有读取记录，选个文件夹读一次就有一条'}</td></tr>`;
       }
@@ -1174,7 +1852,7 @@
         let users=[],records=[];
         try{ users=await dbListUsers(); records=await dbListRecords() }catch(e){}
         const agg=new Map();
-        records.forEach(r=>{const a=agg.get(r.user)||{count:0,sec:0};a.count++;a.sec+=r.videoSec||0;agg.set(r.user,a)});
+        records.forEach(r=>{const a=agg.get(r.user)||{count:0,sec:0};a.count++;a.sec+=recordSecOf(r);agg.set(r.user,a)});
         users.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
         const rows=[VIRTUAL_ROOT,...users];
         $('adminSummary').textContent=`${rows.length} 个账号 · 管理员固定为 zzzz · ${records.length} 条读取记录`+(isRootUser(currentUser)?'':' · 你只能新增/重置密码/停用/删除，改不了角色');
@@ -1234,14 +1912,26 @@
 
       /* ===== 读取完成后自动截图：生成采集信息 + 统计汇总图，存到指定文件夹 ===== */
       let shotDir=null;
-      const shotStatus=(text,cls)=>{const el=$('shotStatus');if(!el)return;el.textContent=text;el.className=cls||''};
+      const shotStatus=(text,cls)=>{const el=$('shotStatus');if(!el)return;el.textContent=text;el.title=text;el.className=cls||''};
+      const SHOT_GROUPS=['智元','简智','盛达','光轮','凌迪'];
+      function shotDeviceOf(){
+        const form=$('fDevice')?$('fDevice').value:'';
+        return form||((groups[0]&&groups[0].metaDevice)||'');
+      }
+      function shotGroupOf(device){
+        const name=String(device||'');
+        for(const g of SHOT_GROUPS) if(name.indexOf(g)>=0) return g;
+        if(/EGO/i.test(name)) return '智元';
+        if(/^LD/i.test(name)) return '凌迪';
+        return '';
+      }
       const pad2s=n=>String(n).padStart(2,'0');
       function shotFileName(){
         const d=new Date(),who=(currentUser&&currentUser.username)||'guest';
         return '采集信息_'+d.getFullYear()+pad2s(d.getMonth()+1)+pad2s(d.getDate())+'_'+pad2s(d.getHours())+pad2s(d.getMinutes())+pad2s(d.getSeconds())+'_'+who+'.png';
       }
       function buildSummaryCanvas(){
-        const d=currentDefaults();
+        const d=infoOf(groups[0]||{});
         const totalVideos=allRows.length;
         const validVideos=allRows.filter(r=>r.duration!=null).length;
         const videoSec=allRows.reduce((sum,r)=>sum+(r.duration||0),0);
@@ -1278,7 +1968,7 @@
 
         const cardX=PAD,cardTop=PAD;
         const rows=[
-          [{label:'采集员姓名',value:d.collector||'—'},{label:'采集一级场景',value:d.scene||'—'},{label:'任务',value:d.task||'—'},{label:'采集时间',value:d.date||'（按文件夹名自动补）'}],
+          [{label:'采集员姓名',value:d.collector||'—'},{label:'采集一级场景',value:d.scene||'—'},{label:'任务',value:d.task||'—'},{label:'采集时间',value:d.date||''}],
           [{label:'地区',value:[d.province,d.city,d.area].filter(Boolean).join(' · ')||'—',span:2},{label:'设备',value:d.device||'—'},{label:'自编号',value:d.serial||'—'}],
           [{label:'实际地址',value:d.address||'—',span:4}]
         ];
@@ -1299,7 +1989,7 @@
           }
           y+=ROWH;
         }
-        txt('采集时间留空时，会按文件夹名里的日期自动补',cardX+22,cardTop+cardH-28,12,'#7b8696');
+        txt('采集时间默认是今天，可手动改',cardX+22,cardTop+cardH-28,12,'#7b8696');
 
         const statsY=cardTop+cardH+16;
         const stats=[
@@ -1353,10 +2043,19 @@
       async function saveSnapshot(){
         if(!$('autoShot')||!$('autoShot').checked)return;
         if(!allRows.length)return;
+        if(!allRows.some(r=>r.duration!=null))return shotStatus('这轮没有读到有效视频时长，暂不生成截图','warn');
         try{
           const blob=await canvasToBlob(buildSummaryCanvas());
           if(!blob)return shotStatus('截图生成失败','warn');
           const name=shotFileName();
+          const group=shotGroupOf(shotDeviceOf());
+          if(helperPort){
+            try{
+              const res=await fetch(helperUrl(helperPort,'/shot','?name='+encodeURIComponent(name)+'&sub='+encodeURIComponent(group)),{method:'POST',headers:{'Content-Type':'text/plain'},body:blob});
+              const r=await res.json();
+              if(r&&r.ok)return shotStatus('截图已保存到「'+(r.path||(group||'Z-YX截图'))+'」','ok');
+            }catch(e){}
+          }
           if(shotDir){
             try{
               const r=await writeShotToDir(blob,name);
@@ -1524,7 +2223,7 @@
         const raw=btn.dataset.delRecord;
         const id=/^\d+$/.test(raw)?Number(raw):raw;
         const rec=recordCache.find(r=>String(r.id)===String(id));
-        const label=rec?`「${rec.userLabel||rec.user} · ${formatStamp(rec.at)} · ${formatDuration(rec.videoSec||0)}」`:'这条';
+        const label=rec?`「${rec.userLabel||rec.user} · ${formatStamp(rec.at)} · ${formatDuration(recordSecOf(rec))}」`:'这条';
         if(!confirm('删除 '+label+' 读取记录？删除后无法恢复。'))return;
         try{ await dbDeleteRecord(id) }catch(e){ alert('删除失败：'+e.message) }
         renderRecords();renderUsers();
@@ -1536,13 +2235,16 @@
         renderRecords();renderUsers();
       });
       $('exportRecordsBtn').addEventListener('click',()=>{
-        const rows=[['登录名','读取时间','数据时长（秒）','视频数','采集目录数','一级场景','任务','设备','自编号','地区'],
-          ...recordCache.slice().reverse().map(r=>[r.userLabel||r.user,formatStamp(r.at),r.videoSec||0,r.videos??'',r.folders??'',r.scene||'',r.task||'',r.device||'',r.serial||'',r.place||''])];
+        const rows=[['采集时间','设备','自编号','姓名','数据时长（秒）','一级场景','任务','地区','实际地址','读取时间','登录名','视频数','采集目录数'],
+          ...recordCache.slice().reverse().map(r=>[r.date||'',r.device||'',r.serial||'',r.collector||'',recordSecOf(r),r.scene||'',r.task||'',r.place||'',r.address||'',formatStamp(r.at),r.userLabel||r.user,r.videos??'',r.folders??''])];
         downloadCSV(rows,'读取记录.csv');
       });
 
       async function initApp(){
-        loadForm();updateStats();
+        loadForm();
+        if(!$('fDate').value){$('fDate').value=todayStr();saveForm()}
+        updateStats();
+        fillRegionByIP(false);
         try{
           const auto=localStorage.getItem('video-tool-autoshot');
           if(auto==='0')$('autoShot').checked=false;
