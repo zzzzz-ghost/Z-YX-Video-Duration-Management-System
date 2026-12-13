@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -404,12 +404,28 @@ namespace ZYXTool
                 case "/probe":
                 {
                     string p = Param(query, "p");
+                    bool plain = false; string kind = "";
+                    bool sniffed = SniffPlain(p, out plain, out kind);
+                    if (sniffed && !plain)
+                    {
+                        Send(ns, 200, "{\"ok\":false,\"plain\":false,\"encrypted\":true,\"kind\":" + Json(kind) + ",\"error\":\"加密/非标准容器（文件头没有 ftyp/moov）\"}");
+                        break;
+                    }
                     double dur; int w, h; string err;
                     bool ok = ProbeMp4(p, out dur, out w, out h, out err);
-                    if (ok) Send(ns, 200, "{\"ok\":true,\"duration\":" + dur.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + ",\"width\":" + w + ",\"height\":" + h + ",\"source\":\"container\"}");
-                    else Send(ns, 200, "{\"ok\":false,\"error\":" + Json(err) + "}");
+                    if (ok) Send(ns, 200, "{\"ok\":true,\"plain\":true,\"encrypted\":false,\"duration\":" + dur.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + ",\"width\":" + w + ",\"height\":" + h + ",\"source\":\"container\"}");
+                    else Send(ns, 200, "{\"ok\":false,\"plain\":true,\"encrypted\":false,\"error\":" + Json(err) + "}");
                     break;
-                }                case "/file":
+                }
+                case "/pts":
+                {
+                    string p = Param(query, "p");
+                    double pd; string perr;
+                    if (PtsDuration(p, out pd, out perr)) Send(ns, 200, "{\"ok\":true,\"duration\":" + pd.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + ",\"source\":\"pts\"}");
+                    else Send(ns, 200, "{\"ok\":false,\"error\":" + Json(perr) + "}");
+                    break;
+                }
+                case "/file":
                 {
                     string p = Param(query, "p");
                     ServeFile(ns, p, headers);
@@ -672,7 +688,8 @@ namespace ZYXTool
                     bool isVideo = false;
                     foreach (string ext in VideoExt) { if (name.EndsWith(ext)) { isVideo = true; break; } }
                     bool isMeta = name == "meta.json" || (name.StartsWith("meta_") && name.EndsWith(".json"));
-                    if (!isVideo && !isMeta) continue;
+                    bool isPts = name.EndsWith("_pts.csv");
+                    if (!isVideo && !isMeta && !isPts) continue;
                     if (count >= 20000) break;
                     count++;
                     string rel = f.Substring(dir.Length).TrimStart('\\', '/').Replace('\\', '/');
@@ -682,7 +699,7 @@ namespace ZYXTool
                     first = false;
                     sb.Append("{\"rel\":").Append(Json(rel)).Append(",\"abs\":").Append(Json(f))
                       .Append(",\"size\":").Append(size)
-                      .Append(",\"kind\":").Append(isVideo ? "\"video\"" : "\"meta\"").Append('}');
+                      .Append(",\"kind\":").Append(isVideo ? "\"video\"" : (isMeta ? "\"meta\"" : "\"pts\"")).Append('}');
                 }
             }
             catch (Exception ex)
@@ -708,6 +725,68 @@ namespace ZYXTool
         static string BoxType(byte[] b, int o)
         {
             return Encoding.ASCII.GetString(b, o, 4);
+        }
+
+        // 容器嗅探：区分明文容器与「整体加密 / 非标准」文件（凌迪、WristCam 等腕部设备会写加密 mp4）
+        static bool SniffPlain(string path, out bool plain, out string kind)
+        {
+            plain = false; kind = "未知";
+            try
+            {
+                if (path == "" || !File.Exists(path)) { kind = "文件不存在"; return false; }
+                byte[] b = new byte[4096];
+                int n;
+                using (FileStream fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                {
+                    n = fs.Read(b, 0, b.Length);
+                }
+                if (n <= 0) { kind = "读不到文件头"; return false; }
+                if (n >= 189 && b[0] == 0x47 && b[188] == 0x47) { plain = true; kind = "MPEG-TS"; return true; }
+                if (n >= 2 && b[0] == 0xFF && b[1] == 0xD8) { plain = true; kind = "JPEG"; return true; }
+                if (n >= 4 && b[0] == 0x1A && b[1] == 0x45 && b[2] == 0xDF && b[3] == 0xA3) { plain = true; kind = "EBML"; return true; }
+                string head = Encoding.ASCII.GetString(b, 0, n);
+                if (head.StartsWith("RIFF", StringComparison.Ordinal)) { plain = true; kind = "RIFF"; return true; }
+                string[] tags = { "ftyp", "moov", "mdat", "free", "styp", "skip", "wide", "pnot" };
+                foreach (string tag in tags)
+                {
+                    if (head.IndexOf(tag, StringComparison.Ordinal) >= 0) { plain = true; kind = tag; return true; }
+                }
+                kind = "无已知容器标记";
+                return true;
+            }
+            catch (Exception ex) { kind = "读文件头失败：" + ex.Message; return false; }
+        }
+
+        // 帧时间戳侧写（*_pts.csv）：首尾时间戳相减，单位微秒
+        static bool PtsDuration(string path, out double duration, out string error)
+        {
+            duration = 0; error = "";
+            try
+            {
+                if (path == "" || !File.Exists(path)) { error = "文件不存在"; return false; }
+                double first = double.NaN, last = double.NaN;
+                long lines = 0;
+                using (StreamReader sr = new StreamReader(path, Encoding.UTF8, true, 65536))
+                {
+                    string line;
+                    while ((line = sr.ReadLine()) != null && lines++ < 5000000)
+                    {
+                        int c = line.IndexOf(',');
+                        string v = (c >= 0 ? line.Substring(0, c) : line).Trim();
+                        if (v == "") continue;
+                        double num;
+                        if (!double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out num)) continue;
+                        if (num <= 1e12) continue;
+                        if (double.IsNaN(first)) first = num;
+                        last = num;
+                    }
+                }
+                if (double.IsNaN(first) || double.IsNaN(last) || last <= first) { error = "帧时间戳不足"; return false; }
+                duration = (last - first) / 1000000.0;
+                if (duration <= 0) { error = "帧时间戳异常"; return false; }
+                return true;
+            }
+            catch (Exception ex) { error = ex.Message; return false; }
         }
 
         // 纯容器解析：mp4/mov 通用，先看 mvhd，再看 mehd，最后按分片累加，全程不依赖解码器
